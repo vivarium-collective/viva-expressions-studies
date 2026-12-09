@@ -44,7 +44,7 @@ Issues = "https://github.com/vivarium-collective/viva-expressions-studies/issues
 bypass-selection = true
 
 [tool.uv.sources]
-viva-expressions = { git = "https://github.com/vivarium-collective/viva-expressions.git", tag = "0.1.0" }
+viva-expressions = { git = "https://github.com/vivarium-collective/viva-expressions.git", tag = "v0.4.0" }
 vivarium-workbench = { git = "https://github.com/vivarium-collective/vivarium-workbench.git", branch = "main" }
 viva-discovery-engine = { git = "https://github.com/vivarium-collective/discovery-engine.git", branch = "main" }
 
