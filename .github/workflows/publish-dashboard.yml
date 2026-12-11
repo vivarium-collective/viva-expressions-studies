@@ -1,19 +1,28 @@
 name: Publish read-only workbench
 
 # Build the workspace into a self-contained static SPA snapshot and publish it to
-# the gh-pages branch at workbench/ (served at
-# <org>.github.io/viva-expressions-studies/workbench/) — the READ-ONLY mirror of
-# every investigation + study on main, browsable with no server.
+# the gh-pages branch at the ROOT, served on the per-workspace vivaworkbench.org
+# subdomain (https://viva-expressions-studies.vivaworkbench.org/) — the READ-ONLY
+# mirror of every investigation + study on main, browsable with no server.
 #
-# Hand-authored for viva-expressions-studies' pinned-simulator model; calls
-# `vivarium-workbench-publish` directly rather than the template's
-# scripts/publish_dashboard.sh wrapper.
+# Hand-authored for viva-expressions-studies' pinned-simulator model (this repo
+# is deliberately non-template: it consumes the simulator as a pinned dep and
+# keeps the workspace/ subdir layout), so it calls `vivarium-workbench-publish`
+# directly rather than the template's scripts/publish_dashboard.sh wrapper.
+#
+# HUB layout (matches the sibling studies repos, VIVAWORKBENCH_PUBLIC=hub): the
+# bundle is published at the gh-pages ROOT with a CNAME of
+# viva-expressions-studies.vivaworkbench.org (this is what makes GitHub Pages
+# serve the custom domain + provision its TLS cert; the org wildcard DNS
+# *.vivaworkbench.org -> vivarium-collective.github.io is already in place). The
+# subdomain hosts the data (api/, study shells) but its entry points redirect to
+# the single always-latest frontend at vivaworkbench.org/?ws=<repo>.
 #
 # DEPLOY job (post-merge to main), NOT a PR gate — a failure here never blocks a
 # merge (workspace-ci runs the same build as the gate).
 #
 # One-time setup: Settings -> Pages -> Source = "Deploy from a branch" -> gh-pages
-# (this workflow creates gh-pages on its first run).
+# (this workflow creates gh-pages on its first run; Pages must be ENABLED to serve).
 
 on:
   push:
@@ -57,18 +66,23 @@ jobs:
       - name: Build read-only workbench snapshot
         run: |
           source .venv/bin/activate
+          # Served at the gh-pages ROOT on the custom domain, so NO --base-path
+          # (an empty base path = root). The bundle's api/ + study shells then
+          # resolve at https://viva-expressions-studies.vivaworkbench.org/… .
           vivarium-workbench-publish \
             --workspace . \
             --out reports/published/workbench \
-            --base-path "/${{ github.event.repository.name }}/workbench" \
             --interactive-url "${{ github.server_url }}/${{ github.repository }}"
-      - name: Publish to gh-pages
+      - name: Publish to gh-pages (hub mode — root bundle + CNAME + apex redirect)
+        env:
+          WS: ${{ github.event.repository.name }}
         run: |
           set -euo pipefail
           if [ ! -f reports/published/workbench/index.html ]; then
             echo "::error::build produced no bundle (no index.html); nothing to publish"
             exit 1
           fi
+          DOMAIN="${WS}.vivaworkbench.org"
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
@@ -79,16 +93,51 @@ jobs:
             git worktree add --detach /tmp/ghp
             ( cd /tmp/ghp && git checkout --orphan gh-pages && git rm -rf . >/dev/null 2>&1 || true )
           fi
-          rm -rf /tmp/ghp/workbench
-          mkdir -p /tmp/ghp/workbench
-          cp -R reports/published/workbench/. /tmp/ghp/workbench/
+          # HUB mode (matches the per-workspace-subdomain layout of the sibling
+          # studies repos). One Pages site == one domain: the bundle IS the
+          # gh-pages root. Clear old tracked content (keep .git), lay the bundle
+          # down, write the CNAME (this is what makes Pages serve the custom
+          # domain + provision its TLS cert). Keep the DATA (api/, study shells,
+          # manifest.json) but overwrite the entry points so visitors land on the
+          # single always-latest frontend at vivaworkbench.org instead of this
+          # frozen local copy.
+          ( cd /tmp/ghp && git rm -rf . >/dev/null 2>&1 || true )
+          cp -R reports/published/workbench/. /tmp/ghp/
+          printf '%s\n' "$DOMAIN" > /tmp/ghp/CNAME
+          cat > /tmp/ghp/index.html <<HTML
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=https://vivaworkbench.org/?ws=${WS}">
+          <link rel="canonical" href="https://vivaworkbench.org/?ws=${WS}">
+          <title>Vivarium Workbench — ${WS}</title>
+          <script>location.replace("https://vivaworkbench.org/?ws=${WS}" + (location.hash || ""));</script>
+          </head><body style="font:16px/1.5 -apple-system,sans-serif;margin:3rem;color:#5b6472">
+          Opening ${WS} in the Vivarium Workbench… <a href="https://vivaworkbench.org/?ws=${WS}">continue</a>.
+          </body></html>
+          HTML
+          cat > /tmp/ghp/404.html <<HTML
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+          <title>Vivarium Workbench — ${WS}</title>
+          <script>
+          (function () {
+            try {
+              var p = (location.pathname || "/").replace(/^\/+|\/+\$/g, "");
+              var h = "https://vivaworkbench.org/${WS}" + (p ? "/" + p : "") + (location.search || "") + (location.hash || "");
+              location.replace(h);
+            } catch (e) { location.replace("https://vivaworkbench.org/?ws=${WS}"); }
+          })();
+          </script></head><body style="font:16px/1.5 -apple-system,sans-serif;margin:3rem;color:#5b6472">
+          Opening in the Vivarium Workbench… <a href="https://vivaworkbench.org/${WS}">continue</a>.
+          </body></html>
+          HTML
           touch /tmp/ghp/.nojekyll
           cd /tmp/ghp
           git add -A
           if git diff --cached --quiet; then
             echo "read-only workbench snapshot unchanged; skipping commit"
           else
-            git commit -m "gh-pages: republish read-only workbench (automated, ${GITHUB_SHA::7})"
+            git commit -m "gh-pages: republish workbench at root on ${DOMAIN} (hub, ${GITHUB_SHA::7})"
             git push origin gh-pages
-            echo "published read-only workbench to gh-pages:workbench/"
+            echo "published read-only workbench to https://${DOMAIN}/ (hub)"
           fi
