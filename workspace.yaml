@@ -1,5 +1,6 @@
 schema_version: 2
 name: viva-expressions
+avatar: assets/avatar.svg  # rail icon in the workbench
 created: '2026-10-03'
 plugin_version: 0.23.0
 package_path: viva_expressions
