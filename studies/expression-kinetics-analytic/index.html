@@ -22,6 +22,10 @@
 <header class="study-header">
   
   <div class="study-head-bar">
+    
+    <button type="button" id="study-back-embed" class="btn-mini" title="Back to all studies"
+            aria-label="Back to all studies"
+            style="display:none; margin-right:auto; align-items:center; gap:4px">&larr; Back</button>
     <span id="study-axis-markers" data-slug="expression-kinetics-analytic" style="display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap"></span>
     
     <span class="study-dl study-export-wrap" style="position:relative; display:inline-flex; align-self:center">
@@ -1340,6 +1344,28 @@ h1.study-title{font-size:1.35em;line-height:1.26;font-weight:700}
       the auto-generated assertions.</li>
   </ul>
   
+
+  
+  <div id="study-behavior-test-authoring" style="margin-top:14px">
+    <h3 class="overview-label" style="font-size:0.95em">Declare a behavior test</h3>
+    <form class="study-behavior-test-add-form" onsubmit="return _submitStudyBehaviorTestAdd(this)" style="display:flex;flex-direction:column;gap:8px;max-width:680px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <label style="font-size:0.78em;color:#475569;flex:1;min-width:220px">Test name<br>
+          <input name="name" required placeholder="e.g. daughters-hydrated"
+                 style="width:100%;font-size:0.82em;padding:3px 6px"></label>
+        <label style="font-size:0.78em;color:#475569">Classification<br>
+          <select name="classification" style="font-size:0.82em;padding:3px 6px">
+            <option value="primary">primary</option>
+            <option value="secondary">secondary</option>
+          </select></label>
+      </div>
+      <textarea name="description" rows="2"
+                placeholder="What behavior do you expect? (the test's intent — the measure is added later via /tests)"
+                style="font-size:0.9em;padding:6px 8px;resize:vertical"></textarea>
+      <div><button type="submit" class="action-btn" style="font-size:0.82em">+ Declare a behavior test</button></div>
+    </form>
+    <div class="study-behavior-test-add-status muted" style="font-size:0.8em;margin-top:4px"></div>
+  </div>
   </div>
   </div>
 
@@ -1589,7 +1615,7 @@ h1.study-title{font-size:1.35em;line-height:1.26;font-weight:700}
 </section>
 
 </main>
-<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-expressions-studies", inputsDownloadBase: "https://github.com/vivarium-collective/viva-expressions-studies/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-expressions-studies", "repo_url": "https://github.com/vivarium-collective/viva-expressions-studies", "commit": "8ec1272e5c39955b86099b79e55c56ab1bbdcd36", "commit_url": "https://github.com/vivarium-collective/viva-expressions-studies/commit/8ec1272e5c39955b86099b79e55c56ab1bbdcd36", "branch": "main", "generated_at": "2026-12-11 03:23 UTC"} };</script>
+<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-expressions-studies", inputsDownloadBase: "https://github.com/vivarium-collective/viva-expressions-studies/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-expressions-studies", "repo_url": "https://github.com/vivarium-collective/viva-expressions-studies", "commit": "c15052807bd667e36122e27cb2bdfe9e3ed500cb", "commit_url": "https://github.com/vivarium-collective/viva-expressions-studies/commit/c15052807bd667e36122e27cb2bdfe9e3ed500cb", "branch": "main", "generated_at": "2026-12-13 03:44 UTC"} };</script>
 <script src="/assets/data-source.js"></script>
 <script src="/assets/backend-features.js"></script>
 <script src="/assets/rerun-link.js"></script>
